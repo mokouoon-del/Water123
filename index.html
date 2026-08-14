@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みずあみだ</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Shippori+Mincho:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#dff4fb;
+  --card:#f7fdff;
+  --line:#9ed9f5;
+  --water:#43b6ff;
+  --water-deep:#1478b8;
+  --text:#245a74;
+  --button:#59bdf3;
+  --button-pressed:#39a9e8;
+  --button-ready:#7ad0ff;
+  --button-shadow:rgba(67,182,255,.28);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:'Shippori Mincho',serif;
+  color:var(--text);
+  padding:18px;
+}
+
+.card{
+  max-width:420px;
+  margin:0 auto;
+  background:rgba(247,253,255,.96);
+  border-radius:28px;
+  padding:22px;
+  box-shadow:
+    0 10px 30px rgba(44,112,145,.12),
+    inset 0 1px 0 rgba(255,255,255,.85);
+  backdrop-filter:blur(4px);
+}
+
+h1{
+  margin:8px 0 4px;
+  text-align:center;
+  font-family:'Zen Old Mincho',serif;
+  font-size:clamp(42px,10vw,64px);
+  color:#2a6f8f;
+  letter-spacing:.08em;
+  animation:titleGlow 4.5s ease-in-out infinite;
+}
+
+@keyframes titleGlow{
+  0%,100%{
+    text-shadow:
+      0 0 0 rgba(135,221,255,0),
+      0 0 0 rgba(255,255,255,0);
+    transform:translateY(0);
+  }
+  50%{
+    text-shadow:
+      0 0 10px rgba(135,221,255,.7),
+      0 0 22px rgba(135,221,255,.45),
+      0 0 36px rgba(255,255,255,.85);
+    transform:translateY(-1px);
+  }
+}
+
+.sub{
+  text-align:center;
+  margin:0 0 26px;
+  font-size:15px;
+  color:#4f8097;
+}
+
+label{
+  display:block;
+  text-align:center;
+  margin:14px 0 8px;
+  font-weight:600;
+  font-size:15px;
+}
+
+select,input{
+  width:100%;
+  padding:16px;
+  border-radius:18px;
+  border:2px solid #d6eef9;
+  font-size:16px;
+  background:#fff;
+  color:#23485d;
+  margin-bottom:12px;
+  outline:none;
+}
+
+select:focus,input:focus{
+  border-color:#8fd5ff;
+  box-shadow:0 0 0 4px rgba(143,213,255,.18);
+}
+
+button{
+  width:100%;
+  padding:16px;
+  border:none;
+  border-radius:18px;
+  background:var(--button);
+  color:#fff;
+  font-size:18px;
+  font-weight:700;
+  font-family:'Shippori Mincho',serif;
+  cursor:pointer;
+  transition:transform .12s ease,background .25s ease,box-shadow .25s ease;
+  box-shadow:0 10px 22px var(--button-shadow);
+}
+
+button:active{
+  transform:scale(.985);
+}
+
+button.ready{
+  background:var(--button-ready);
+  box-shadow:0 0 18px rgba(122,208,255,.45);
+}
+
+button.running{
+  background:var(--button-pressed);
+}
+
+.notice{
+  text-align:center;
+  margin:16px 0 10px;
+  font-size:15px;
+  font-weight:700;
+  color:#2b6b86;
+  opacity:0;
+  transition:opacity .25s ease;
+}
+
+.notice.show{
+  opacity:1;
+}
+
+.numRow{
+  display:flex;
+  justify-content:space-around;
+  gap:10px;
+  margin:12px 0 10px;
+}
+
+.num{
+  width:74px;
+  height:74px;
+  border-radius:50%;
+  border:3px solid var(--line);
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
+  font-size:22px;
+  color:#245a74;
+  transition:all .18s ease;
+  user-select:none;
+}
+
+.num.active{
+  background:#dff5ff;
+  border-color:#6cc9ff;
+  transform:scale(1.06);
+  box-shadow:0 0 16px rgba(108,201,255,.55);
+}
+
+svg{
+  width:100%;
+  height:460px;
+  display:block;
+  overflow:visible;
+}
+
+.base-line{
+  stroke:#b8e5fa;
+  stroke-width:4;
+  stroke-linecap:round;
+}
+
+.glow-line{
+  stroke:#43b6ff;
+  stroke-width:7;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 6px rgba(67,182,255,.9))
+         drop-shadow(0 0 16px rgba(67,182,255,.55));
+}
+
+.spark{
+  fill:#ffffff;
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.95))
+         drop-shadow(0 0 12px rgba(173,235,255,.9));
+}
+
+.ripple{
+  fill:none;
+  stroke:#7fd8ff;
+  stroke-width:2.5;
+  opacity:.9;
+  filter:drop-shadow(0 0 6px rgba(127,216,255,.6));
+}
+
+.splash{
+  fill:#7fd8ff;
+  filter:drop-shadow(0 0 8px rgba(127,216,255,.95));
+}
+
+.splash-core{
+  fill:#ffffff;
+  filter:drop-shadow(0 0 14px rgba(255,255,255,.95));
+}
+
+.flash{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(circle at center,
+    rgba(255,255,255,.58) 0%,
+    rgba(180,238,255,.34) 26%,
+    rgba(180,238,255,.12) 48%,
+    rgba(180,238,255,0) 72%);
+  opacity:0;
+}
+
+.footer{
+  text-align:center;
+  margin-top:10px;
+  font-size:14px;
+  color:#5b8aa0;
+}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(180,220,240,.35);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:20;
+}
+
+.modal{
+  width:min(360px,100%);
+  background:#ffffff;
+  border-radius:28px;
+  padding:26px 22px 22px;
+  text-align:center;
+  box-shadow:0 18px 40px rgba(44,112,145,.18);
+}
+
+.splashText{
+  font-family:'Zen Old Mincho',serif;
+  font-size:34px;
+  color:#2a8fc2;
+  margin-bottom:8px;
+  text-shadow:0 0 10px rgba(127,216,255,.45);
+}
+
+.resultLabel{
+  color:#5b8aa0;
+  margin-bottom:6px;
+}
+
+.result{
+  font-family:'Zen Old Mincho',serif;
+  font-size:46px;
+  color:#1d6f9c;
+  margin:12px 0 22px;
+  word-break:break-word;
+  text-shadow:0 0 10px rgba(127,216,255,.18);
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>みずあみだ</h1>
+  <p class="sub">さらさら、水の流れにまかせて。</p>
+
+  <label>本数をえらぶ</label>
+  <select id="count">
+    <option value="2">2本</option>
+    <option value="3">3本</option>
+    <option value="4">4本</option>
+    <option value="5">5本</option>
+  </select>
+
+  <div id="inputs"></div>
+
+  <button id="makeBtn">あみだを作る</button>
+  <div id="notice" class="notice">番号を選んでタップ！</div>
+
+  <div id="numRow" class="numRow"></div>
+
+  <svg id="board" viewBox="0 0 360 460"></svg>
+
+  <div class="footer">涼しい水辺で、ゆっくり遊ぶ気分で。</div>
+</div>
+
+<div id="flash" class="flash"></div>
+
+<div id="overlay" class="overlay">
+  <div class="modal">
+    <div class="splashText">プシャ！</div>
+    <div class="resultLabel">結果</div>
+    <div id="resultText" class="result"></div>
+    <button id="againBtn">もう一回</button>
+  </div>
+</div>
+
+<script>
+const countEl=document.getElementById('count');
+const inputsEl=document.getElementById('inputs');
+const numRow=document.getElementById('numRow');
+const board=document.getElementById('board');
+const makeBtn=document.getElementById('makeBtn');
+const notice=document.getElementById('notice');
+const flash=document.getElementById('flash');
+const overlay=document.getElementById('overlay');
+const resultText=document.getElementById('resultText');
+const againBtn=document.getElementById('againBtn');
+
+let currentCount=2;
+let labels=[];
+let amida=null;
+let running=false;
+
+function renderInputs(){
+  currentCount=parseInt(countEl.value,10);
+  inputsEl.innerHTML='';
+  for(let i=0;i<currentCount;i++){
+    const input=document.createElement('input');
+    input.maxLength=20;
+    input.placeholder=`項目${i+1}`;
+    inputsEl.appendChild(input);
+  }
+  renderNums();
+}
+
+function renderNums(){
+  numRow.innerHTML='';
+  for(let i=0;i<currentCount;i++){
+    const d=document.createElement('div');
+    d.className='num';
+    d.textContent=i+1;
+    d.addEventListener('click',()=>startAnimation(i,d));
+    numRow.appendChild(d);
+  }
+}
+
+function createAmida(){
+  labels=[...inputsEl.querySelectorAll('input')].map((el,i)=>el.value.trim()||`項目${i+1}`);
+
+  makeBtn.classList.remove('ready');
+  void makeBtn.offsetWidth;
+  makeBtn.classList.add('ready');
+
+  notice.classList.add('show');
+
+  const xs=[];
+  const left=36;
+  const right=324;
+  const gap=(right-left)/(currentCount-1);
+
+  for(let i=0;i<currentCount;i++) xs.push(left+gap*i);
+
+  const horizontals=[];
+  for(let y=60;y<420;y+=60){
+    for(let i=0;i<currentCount-1;i++){
+      if(Math.random()<0.42){
+        horizontals.push({x1:xs[i],x2:xs[i+1],y});
+      }
+    }
+  }
+
+  board.innerHTML='';
+
+  xs.forEach(x=>{
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x);
+    line.setAttribute('y1',20);
+    line.setAttribute('x2',x);
+    line.setAttribute('y2',440);
+    line.setAttribute('class','base-line');
+    board.appendChild(line);
+  });
+
+  horizontals.forEach(h=>{
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',h.x1);
+    line.setAttribute('y1',h.y);
+    line.setAttribute('x2',h.x2);
+    line.setAttribute('y2',h.y);
+    line.setAttribute('class','base-line');
+    board.appendChild(line);
+  });
+
+  amida={xs,horizontals};
+}
+
+function trace(start){
+  let idx=start;
+  let y=20;
+  const points=[{x:amida.xs[idx],y}];
+
+  const hs=[...amida.horizontals].sort((a,b)=>a.y-b.y);
+
+  hs.forEach(h=>{
+    if(h.y<y) return;
+
+    if(amida.xs[idx]===h.x1){
+      points.push({x:amida.xs[idx],y:h.y});
+      idx++;
+      points.push({x:amida.xs[idx],y:h.y});
+      y=h.y;
+    }else if(amida.xs[idx]===h.x2){
+      points.push({x:amida.xs[idx],y:h.y});
+      idx--;
+      points.push({x:amida.xs[idx],y:h.y});
+      y=h.y;
+    }
+  });
+
+  points.push({x:amida.xs[idx],y:440});
+
+  return {points,result:idx};
+}
+
+function emitBubble(x,y){
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',x);
+  c.setAttribute('cy',y);
+  c.setAttribute('r',2+Math.random()*3);
+  c.setAttribute('class','spark');
+  board.appendChild(c);
+
+  c.animate([
+    {transform:'translate(0,0)',opacity:.95},
+    {transform:`translate(${(Math.random()-0.5)*18}px,-22px)`,opacity:0}
+  ],{
+    duration:560,
+    easing:'ease-out'
+  });
+
+  setTimeout(()=>c.remove(),700);
+}
+
+function emitSplash(x,y){
+  const core=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  core.setAttribute('cx',x);
+  core.setAttribute('cy',y);
+  core.setAttribute('r',4);
+  core.setAttribute('class','splash-core');
+  board.appendChild(core);
+
+  core.animate([
+    {r:4,opacity:1},
+    {r:14,opacity:0}
+  ],{
+    duration:360,
+    easing:'ease-out'
+  });
+
+  setTimeout(()=>core.remove(),500);
+
+  for(let i=0;i<10;i++){
+    const d=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    d.setAttribute('cx',x);
+    d.setAttribute('cy',y);
+    d.setAttribute('r',2+Math.random()*2.5);
+    d.setAttribute('class','splash');
+    board.appendChild(d);
+
+    const angle=(-Math.PI/2)+(Math.random()-0.5)*2.2;
+    const dist=18+Math.random()*36;
+
+    d.animate([
+      {transform:'translate(0,0)',opacity:1},
+      {transform:`translate(${Math.cos(angle)*dist}px, ${Math.sin(angle)*dist}px)`,opacity:0}
+    ],{
+      duration:520+Math.random()*220,
+      easing:'ease-out'
+    });
+
+    setTimeout(()=>d.remove(),900);
+  }
+}
+
+function emitRipple(x,y){
+  for(let i=0;i<2;i++){
+    const r=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    r.setAttribute('cx',x);
+    r.setAttribute('cy',y);
+    r.setAttribute('r',6);
+    r.setAttribute('class','ripple');
+    board.appendChild(r);
+
+    r.animate([
+      {r:6,opacity:.9},
+      {r:26+i*10,opacity:0}
+    ],{
+      duration:700+i*120,
+      easing:'ease-out'
+    });
+
+    setTimeout(()=>r.remove(),1000);
+  }
+}
+
+function waterFlash(){
+  flash.animate([
+    {opacity:0},
+    {opacity:.9},
+    {opacity:0}
+  ],{
+    duration:520,
+    easing:'ease-out'
+  });
+}
+
+function startAnimation(startIndex,el){
+  if(running||!amida) return;
+  running=true;
+
+  makeBtn.classList.remove('ready');
+  makeBtn.classList.add('running');
+
+  document.querySelectorAll('.num').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+
+  const info=trace(startIndex);
+
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+
+  let d=`M ${info.points[0].x} ${info.points[0].y}`;
+  for(let i=1;i<info.points.length;i++){
+    d+=` L ${info.points[i].x} ${info.points[i].y}`;
+  }
+
+  path.setAttribute('d',d);
+  path.setAttribute('class','glow-line');
+  board.appendChild(path);
+
+  const length=path.getTotalLength();
+  path.style.strokeDasharray=length;
+  path.style.strokeDashoffset=length;
+
+  const duration=4000;
+  const startTime=performance.now();
+
+  function frame(now){
+    const t=Math.min(1,(now-startTime)/duration);
+    path.style.strokeDashoffset=length*(1-t);
+
+    const p=path.getPointAtLength(length*t);
+
+    if(Math.random()<.45){
+      emitBubble(p.x,p.y);
+    }
+
+    if(t<1){
+      requestAnimationFrame(frame);
+    }else{
+      const end=info.points[info.points.length-1];
+
+      emitSplash(end.x,end.y);
+      emitRipple(end.x,end.y);
+
+      setTimeout(()=>{
+        waterFlash();
+
+        setTimeout(()=>{
+          resultText.textContent=labels[info.result];
+          overlay.style.display='flex';
+          running=false;
+          makeBtn.classList.remove('running');
+        },320);
+
+      },120);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+againBtn.addEventListener('click',()=>{
+  overlay.style.display='none';
+
+  board.querySelectorAll('.glow-line,.spark,.ripple,.splash,.splash-core').forEach(el=>el.remove());
+
+  document.querySelectorAll('.num').forEach(n=>n.classList.remove('active'));
+
+  makeBtn.classList.remove('running');
+  makeBtn.classList.remove('ready');
+
+  createAmida();
+});
+
+countEl.addEventListener('change',()=>{
+  renderInputs();
+  createAmida();
+});
+
+makeBtn.addEventListener('click',createAmida);
+
+renderInputs();
+createAmida();
+</script>
+
+</body>
+</html>
